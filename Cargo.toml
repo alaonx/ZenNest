@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/nest-core",
+    "crates/nest-export",
+    "crates/nest-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/alaonx/ZenNest"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = "z"
+panic = "abort"
+
+# 几何解析、工艺质检与排料算法核心保持最高执行性能，GUI 与胶水层极限压缩体积
+[profile.release.package.nest-core]
+opt-level = 3
+
+[profile.release.package.acadrust]
+opt-level = 3

@@ -1,0 +1,9 @@
+[package]
+name = "nest-export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nest-core = { path = "../nest-core" }
+thiserror = "2"

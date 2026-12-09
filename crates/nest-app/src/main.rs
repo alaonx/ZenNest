@@ -3,6 +3,8 @@
 mod app;
 mod canvas;
 mod i18n;
+mod shell_ext;
+mod single_instance;
 mod theme;
 mod updater;
 mod view_1d;
@@ -12,6 +14,7 @@ use std::sync::Arc;
 
 use app::{StartupConfig, WorkMode, ZenNestApp};
 use eframe::egui;
+use single_instance::InstanceOutcome;
 
 pub const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app_icon_64.png");
 
@@ -75,20 +78,22 @@ fn load_app_icon() -> Option<egui::IconData> {
     })
 }
 
-fn parse_startup_args() -> StartupConfig {
+fn parse_startup_args(raw_args: &[String]) -> StartupConfig {
     let mut cfg = StartupConfig {
         dark_theme: true,
         mode: WorkMode::SheetQuote,
         load_demo: false,
+        open_about: false,
         initial_paths: Vec::new(),
     };
 
-    let mut args = std::env::args().skip(1).peekable();
+    let mut args = raw_args.iter().peekable();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--light" => cfg.dark_theme = false,
             "--dark" => cfg.dark_theme = true,
             "--demo" => cfg.load_demo = true,
+            "--about" => cfg.open_about = true,
             "--mode" => {
                 if let Some(val) = args.next() {
                     if val.eq_ignore_ascii_case("1d") {
@@ -110,7 +115,46 @@ fn parse_startup_args() -> StartupConfig {
 }
 
 fn main() -> eframe::Result<()> {
-    let startup = parse_startup_args();
+    let raw_args: Vec<String> = std::env::args().skip(1).collect();
+
+    if raw_args.iter().any(|a| a == "--register-context-menu") {
+        shell_ext::attach_parent_console_if_available();
+        match shell_ext::register_context_menu() {
+            Ok(exe) => {
+                println!(
+                    "已成功注册 ZenNest Windows 右键菜单与「打开方式」(.zennest / .dxf / .dwg / 文件夹): {}",
+                    exe
+                );
+                return Ok(());
+            }
+            Err(err) => {
+                eprintln!("注册 ZenNest 右键菜单失败: {}", err);
+                std::process::exit(1);
+            }
+        }
+    }
+
+    if raw_args.iter().any(|a| a == "--unregister-context-menu") {
+        shell_ext::attach_parent_console_if_available();
+        match shell_ext::unregister_context_menu() {
+            Ok(()) => {
+                println!("已成功移除 ZenNest Windows 右键菜单与「打开方式」集成。");
+                return Ok(());
+            }
+            Err(err) => {
+                eprintln!("移除 ZenNest 右键菜单失败: {}", err);
+                std::process::exit(1);
+            }
+        }
+    }
+
+    let startup = parse_startup_args(&raw_args);
+
+    // 单实例检查：若已有运行中的 ZenNest 窗口，自动转发待审图纸或文件夹并秒退，避免多选右键弹出多个窗口
+    let instance_guard = match single_instance::acquire_or_forward(&startup.initial_paths) {
+        InstanceOutcome::ForwardedToExisting => return Ok(()),
+        InstanceOutcome::Primary(guard) => guard,
+    };
 
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("ZenNest — 激光钣金审图核价与下料优化")
@@ -132,7 +176,12 @@ fn main() -> eframe::Result<()> {
         native_options,
         Box::new(move |cc| {
             setup_cjk_fonts(&cc.egui_ctx);
-            Ok(Box::new(ZenNestApp::new(&cc.egui_ctx, startup)))
+            instance_guard.attach_egui_context(cc.egui_ctx.clone());
+            Ok(Box::new(ZenNestApp::new(
+                &cc.egui_ctx,
+                startup,
+                instance_guard,
+            )))
         }),
     )
 }

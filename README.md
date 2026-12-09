@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.1.0-d97706?style=flat-square" alt="Version" height="20" />&nbsp;
+  <img src="https://img.shields.io/badge/version-v0.1.1-d97706?style=flat-square" alt="Version" height="20" />&nbsp;
   <img src="https://img.shields.io/badge/license-Apache--2.0-10b981?style=flat-square" alt="License" height="20" />&nbsp;
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-475569?style=flat-square" alt="Platform" height="20" />&nbsp;
   <img src="https://img.shields.io/badge/Windows%20x64-11.23%20MB-0f172a?style=flat-square" alt="Binary Size" height="20" />

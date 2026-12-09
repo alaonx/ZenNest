@@ -1,5 +1,5 @@
 use eframe::egui::{
-    self, Color32, CornerRadius, Margin, Pos2, Rect, Sense, Stroke, StrokeKind, Vec2,
+    self, Color32, CornerRadius, FontId, Margin, Pos2, Rect, Sense, Stroke, StrokeKind, Vec2,
 };
 
 /// ZenNest 工业极简视觉色板（深碳黑 + 暖琥珀激光橙，Studio Light / Carbon Dark 双主题）
@@ -299,6 +299,41 @@ pub fn subtle_vsep(ui: &mut egui::Ui, p: &ThemePalette) {
         [Pos2::new(x, rect.min.y + 1.0), Pos2::new(x, rect.max.y - 1.0)],
         Stroke::new(1.0, p.border),
     );
+}
+
+/// 精致极简小图标按钮（固定 20x20，用于弹窗关闭等轻操作）
+pub fn mini_icon_btn(
+    ui: &mut egui::Ui,
+    p: &ThemePalette,
+    glyph: &str,
+    danger_hover: bool,
+    tooltip: &str,
+) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
+    let hovered = resp.hovered();
+    if hovered {
+        let bg = if danger_hover {
+            Color32::from_rgba_unmultiplied(239, 68, 68, if p.dark { 52 } else { 32 })
+        } else {
+            p.surface_hover
+        };
+        ui.painter().rect_filled(rect, CornerRadius::same(4), bg);
+    }
+    let fg = if hovered && danger_hover {
+        p.danger
+    } else if hovered {
+        p.text_primary
+    } else {
+        p.text_muted
+    };
+    ui.painter().text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        glyph,
+        FontId::proportional(12.5),
+        fg,
+    );
+    resp.on_hover_text(tooltip)
 }
 
 /// 分区小标题 + 计数徽标

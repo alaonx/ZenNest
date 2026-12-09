@@ -1386,7 +1386,7 @@ dependencies = [
 
 [[package]]
 name = "nest-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arboard",
  "eframe",
@@ -1402,7 +1402,7 @@ dependencies = [
 
 [[package]]
 name = "nest-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "acadrust",
  "serde",
@@ -1412,7 +1412,7 @@ dependencies = [
 
 [[package]]
 name = "nest-export"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nest-core",
  "thiserror 2.0.21",

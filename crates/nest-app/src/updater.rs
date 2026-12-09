@@ -8,6 +8,7 @@ use serde::Deserialize;
 const GITHUB_API_HOST: &str = "api.github.com";
 const GITHUB_LATEST_PATH: &str = "/repos/alaonx/ZenNest/releases/latest";
 pub const GITHUB_REPO_URL: &str = "https://github.com/alaonx/ZenNest";
+pub const GITHUB_ISSUES_URL: &str = "https://github.com/alaonx/ZenNest/issues";
 const GITHUB_RELEASES_FALLBACK_URL: &str = "https://github.com/alaonx/ZenNest/releases";
 const MAX_RESPONSE_BYTES: usize = 256 * 1024;
 
